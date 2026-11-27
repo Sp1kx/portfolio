@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bug Bounty & Writeups | David Soriano</title>
+<title>David Soriano | Bug Bounty</title>
 
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
@@ -15,9 +15,6 @@
   --neon:#b026ff;
   --glass:rgba(255,255,255,0.08);
   --border:rgba(176,38,255,0.5);
-  --muted:#b8b8c8;
-  --critical:#ff4d6d;
-  --high:#ff9f1c;
 }
 
 *{margin:0;padding:0;box-sizing:border-box;}
@@ -26,7 +23,6 @@ body{
   background:var(--bg);
   color:var(--white);
   overflow-x:hidden;
-  line-height:1.65;
 }
 
 canvas{
@@ -35,61 +31,104 @@ canvas{
   z-index:-1;
 }
 
-.wrapper{
-  max-width:1050px;
-  margin:0 auto;
-  padding:50px 6% 120px;
-}
-
-.top-bar{
+section{
+  min-height:100vh;
+  padding:100px 8%;
   display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:16px;
-  flex-wrap:wrap;
-  margin-bottom:45px;
+  flex-direction:column;
+  justify-content:center;
 }
 
-.back-btn{
+.hero{
+  text-align:center;
+}
+
+.glitch{
+  font-size:clamp(2.5rem,10vw,9rem);
+  font-weight:800;
+  position:relative;
+  color:var(--white);
+  text-shadow:0 0 20px var(--neon);
+  word-break:break-word;
+}
+.glitch::before,.glitch::after{
+  content:"Bug Bounty";
+  position:absolute;
+  left:0;
+  width:100%;
+  opacity:.8;
+}
+.glitch::before{
+  color:var(--neon);
+  animation:glitch 2s infinite;
+}
+.glitch::after{
+  color:#fff;
+  animation:glitch 1.5s infinite reverse;
+}
+@keyframes glitch{
+  0%{clip-path:inset(0 0 80% 0)}
+  50%{clip-path:inset(40% 0 20% 0)}
+  100%{clip-path:inset(80% 0 0 0)}
+}
+
+.subtitle{
+  font-family:'JetBrains Mono',monospace;
+  font-size:clamp(0.8rem,3vw,1.2rem);
+  margin-top:20px;
+  color:var(--neon);
+  letter-spacing:2px;
+}
+
+.bounty-cta{
+  display:flex;
+  justify-content:center;
+  margin-top:35px;
+}
+
+.btn-bounty{
   display:inline-flex;
   align-items:center;
-  gap:8px;
-  text-decoration:none;
-  color:var(--white);
-  font-family:'JetBrains Mono',monospace;
-  font-size:0.9rem;
-  font-weight:700;
-  padding:11px 20px;
+  gap:12px;
+  padding:15px 30px;
   border-radius:999px;
-  background:var(--glass);
+  text-decoration:none;
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.95rem;
+  font-weight:700;
+  color:var(--white);
+  background:rgba(176,38,255,0.14);
   border:1px solid var(--border);
-  backdrop-filter:blur(12px);
-  transition:all 0.25s ease;
+  backdrop-filter:blur(14px);
+  box-shadow:0 0 22px rgba(176,38,255,0.28);
+  transition:all 0.3s ease;
 }
 
-.back-btn:hover{
+.btn-bounty:hover{
+  transform:translateY(-3px) scale(1.03);
   background:var(--neon);
   color:#050505;
   border-color:var(--neon);
-  box-shadow:0 0 25px var(--neon);
+  box-shadow:0 0 30px var(--neon),0 0 60px rgba(176,38,255,0.7);
 }
 
-.page-title{
-  font-size:clamp(2rem,6vw,3.6rem);
-  font-weight:800;
-  text-shadow:0 0 20px rgba(176,38,255,0.65);
-  margin-bottom:10px;
+.status-dot{
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  background:var(--neon);
+  box-shadow:0 0 10px var(--neon);
+  animation:pulseDot 1.8s infinite;
 }
 
-.page-title span{
-  color:var(--neon);
+.btn-bounty:hover .status-dot{
+  background:#050505;
+  box-shadow:none;
 }
 
-.page-subtitle{
-  font-family:'JetBrains Mono',monospace;
-  color:var(--muted);
-  font-size:0.95rem;
-  margin-bottom:40px;
+@keyframes pulseDot{
+  0%,100%{transform:scale(1);opacity:1;}
+  50%{transform:scale(1.35);opacity:0.65;}
 }
 
 .glass{
@@ -97,190 +136,256 @@ canvas{
   border:1px solid var(--border);
   backdrop-filter:blur(15px);
   border-radius:18px;
-  padding:28px;
+  padding:30px;
   box-shadow:0 0 30px rgba(176,38,255,.15);
   transition:all 0.3s ease;
 }
-
 .glass:hover{
-  transform:translateY(-4px);
-  box-shadow:0 0 35px rgba(176,38,255,0.45);
+  transform:scale(1.03);
+  box-shadow:0 0 40px var(--neon),0 0 60px var(--neon);
 }
 
-.reports-list{
+.reports-container{
   display:flex;
   flex-direction:column;
-  gap:26px;
+  gap:25px;
+  margin-top:20px;
 }
 
 .report-header{
   display:flex;
   justify-content:space-between;
-  align-items:flex-start;
-  gap:12px;
+  align-items:center;
   flex-wrap:wrap;
-  margin-bottom:10px;
+  gap:10px;
+  margin-bottom:12px;
 }
 
-.report-title{
-  font-size:1.45rem;
-  font-weight:800;
-  color:var(--white);
-}
-
-.badge{
+.report-tag{
   font-family:'JetBrains Mono',monospace;
-  font-size:0.75rem;
-  font-weight:700;
+  font-size:0.85rem;
+  color:var(--neon);
+  border:1px solid var(--border);
   padding:5px 12px;
   border-radius:999px;
-  text-transform:uppercase;
-  letter-spacing:0.6px;
+  background:rgba(176,38,255,0.12);
 }
 
-.badge-critical{
-  color:var(--critical);
-  background:rgba(255,77,109,0.14);
-  border:1px solid rgba(255,77,109,0.6);
-}
-
-.badge-high{
-  color:var(--high);
-  background:rgba(255,159,28,0.14);
-  border:1px solid rgba(255,159,28,0.6);
-}
-
-.vuln-tag{
-  display:inline-block;
-  font-family:'JetBrains Mono',monospace;
-  color:var(--neon);
-  font-size:0.9rem;
+.report-text{
+  font-size:1rem;
+  line-height:1.8;
+  opacity:0.92;
   margin-bottom:14px;
 }
 
-.report-desc{
-  color:var(--white);
-  font-size:0.98rem;
-  margin-bottom:16px;
-}
-
-.tech-box{
-  background:rgba(5,5,5,0.65);
-  border-left:3px solid var(--neon);
-  border-radius:0 10px 10px 0;
-  padding:14px 16px;
-  font-size:0.92rem;
-  color:var(--muted);
-}
-
-.tech-box strong{
-  color:var(--white);
-}
-
-.tags{
-  display:flex;
-  flex-wrap:wrap;
-  gap:8px;
-  margin-top:16px;
-}
-
-.tag{
+.report-meta{
   font-family:'JetBrains Mono',monospace;
-  font-size:0.78rem;
-  padding:4px 10px;
-  border-radius:8px;
-  background:rgba(176,38,255,0.14);
-  border:1px solid rgba(176,38,255,0.35);
-  color:#e9d5ff;
+  font-size:0.85rem;
+  color:var(--neon);
 }
 
-@media(max-width:600px){
-  .wrapper{
-    padding:32px 5% 90px;
+@media(max-width:768px){
+  section{
+    padding:60px 5%;
+    min-height:auto;
   }
+
+  .hero{
+    padding-top:80px;
+    padding-bottom:60px;
+  }
+
+  .btn-bounty{
+    padding:12px 22px;
+    font-size:0.85rem;
+  }
+
   .glass{
     padding:20px 16px;
   }
+
+  .report-text{
+    font-size:0.88rem;
+    line-height:1.6;
+  }
+
+  #contactBtn, #githubBtn{
+    padding:12px 14px;
+    font-size:0.85rem;
+  }
+  #contactPopup{
+    bottom:75px;
+    right:12px;
+  }
+  .githubPopup{
+    bottom:18px;
+    right:12px;
+  }
+}
+
+#contactPopup {
+  position: fixed;
+  right: 20px;
+  bottom: 70px;
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+#contactBtn, #githubBtn {
+  background: var(--neon);
+  color: black;
+  border: none;
+  padding: 15px 20px;
+  font-weight: 700;
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow: 0 0 20px var(--neon);
+  transition: all 0.3s ease;
+  white-space: nowrap;
+}
+
+#contactBtn:hover, #githubBtn:hover {
+  box-shadow: 0 0 40px var(--neon);
+}
+
+#contactMenu {
+  display: none;
+  flex-direction: column;
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 10px;
+  backdrop-filter: blur(15px);
+  box-shadow: 0 0 20px rgba(176,38,255,.3);
+  margin-bottom: 10px;
+}
+#contactMenu a {
+  text-decoration: none;
+  color: var(--white);
+  padding: 10px 15px;
+  border-radius: 10px;
+  margin: 5px 0;
+  background: rgba(0,0,0,0.2);
+  transition: all 0.3s ease;
+  font-family: 'JetBrains Mono';
+  font-size: 0.9rem;
+}
+#contactMenu a:hover {
+  background: var(--neon);
+  color: black;
+}
+
+.githubPopup {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 999;
 }
 </style>
 </head>
 <body>
 
-<div class="wrapper">
-  <div class="top-bar">
-    <a href="index.html" class="back-btn">← Volver al Portfolio</a>
+<header>
+<section class="hero">
+  <h1 class="glitch">Bug Bounty</h1>
+  <div class="subtitle" id="typing"></div>
+  <div class="bounty-cta">
+    <a href="index.html" class="btn-bounty">
+      <span class="status-dot"></span> Volver al Portfolio
+    </a>
   </div>
+</section>
+</header>
 
-  <h1 class="page-title"><span>/</span>bug-bounty</h1>
-  <p class="page-subtitle">Reportes clave de seguridad y divulgación responsable.</p>
+<main>
+<section data-aos="fade-up">
+  <h2>Reportes Clave</h2>
 
-  <div class="reports-list">
-    <!-- 1. Goiko -->
-    <article class="glass report-card" data-aos="fade-up">
+  <div class="reports-container">
+    <div class="glass">
       <div class="report-header">
-        <h2 class="report-title">01. Goiko</h2>
-        <span class="badge badge-critical">Critical · GraphQL & DB Permissions</span>
+        <h3>01. Goiko.</h3>
+        <span class="report-tag">GraphQL / DB Permissions</span>
       </div>
-      <span class="vuln-tag">[GraphQL] Fallo de permisos en base de datos y autorización</span>
-      <p class="report-desc">
-        Detección de problemas en los permisos de acceso a datos a través de consultas y mutaciones en la API GraphQL, exponiendo información de base de datos sin las restricciones de autorización esperadas.
+      <p class="report-text">
+        Reporte hacia Goiko por problemas críticos en los permisos de la base de datos expuesta a través de GraphQL, permitiendo el acceso no autorizado a información interna por falta de validación de roles en consultas y mutaciones.
       </p>
-      <div class="tech-box">
-        <strong>Detalle técnico:</strong> La falta de validación estricta de permisos en el acceso a los datos consultados mediante GraphQL permitía consultar o interactuar con registros fuera del nivel de privilegio autorizado.
-      </div>
-      <div class="tags">
-        <span class="tag">#GraphQL</span>
-        <span class="tag">#DatabasePermissions</span>
-        <span class="tag">#BrokenAccessControl</span>
-      </div>
-    </article>
+      <div class="report-meta">#GraphQL #BrokenAccessControl #DatabaseSecurity</div>
+    </div>
 
-    <!-- 2. Wallapop LATAM -->
-    <article class="glass report-card" data-aos="fade-up">
+    <div class="glass">
       <div class="report-header">
-        <h2 class="report-title">02. Wallapop LATAM</h2>
-        <span class="badge badge-high">High · 2FA Bypass</span>
+        <h3>02. Wallapop LATAM.</h3>
+        <span class="report-tag">2FA Bypass / Request Manipulation</span>
       </div>
-      <span class="vuln-tag">[Authentication] Bypass de 2FA mediante manipulación de peticiones</span>
-      <p class="report-desc">
-        Vulnerabilidad en el flujo de autenticación en dos pasos (2FA) que permitía omitir la verificación del segundo factor manipulando las peticiones HTTP durante el proceso de inicio de sesión.
+      <p class="report-text">
+        Reporte hacia Wallapop LATAM donde era posible saltar la verificación en dos pasos (2FA) mediante la manipulación directa de peticiones HTTP en el flujo de autenticación, omitiendo la validación del código OTP.
       </p>
-      <div class="tech-box">
-        <strong>Detalle técnico:</strong> Al alterar o reenviar peticiones en el flujo de validación 2FA, el estado de autenticación podía darse por válido sin completar el desafío del segundo factor.
-      </div>
-      <div class="tags">
-        <span class="tag">#2FABypass</span>
-        <span class="tag">#AuthFlaw</span>
-        <span class="tag">#HTTPRequests</span>
-      </div>
-    </article>
+      <div class="report-meta">#2FABypass #BrokenAuth #RequestManipulation</div>
+    </div>
 
-    <!-- 3. CNFans -->
-    <article class="glass report-card" data-aos="fade-up">
+    <div class="glass">
       <div class="report-header">
-        <h2 class="report-title">03. CNFans</h2>
-        <span class="badge badge-high">High · 2FA Bypass via Headers</span>
+        <h3>03. CNFans.</h3>
+        <span class="report-tag">2FA Bypass / Header Spoofing</span>
       </div>
-      <span class="vuln-tag">[Authentication] Bypass de 2FA mediante cabeceras HTTP</span>
-      <p class="report-desc">
-        Evasión del control de autenticación en dos pasos (2FA) mediante la modificación o inyección de cabeceras (headers) HTTP en las solicitudes.
+      <p class="report-text">
+        Reporte hacia CNFans donde se podía saltar el mecanismo de autenticación en dos pasos (2FA) manipulando las cabeceras (headers) HTTP de la solicitud, evadiendo el control de seguridad del segundo factor.
       </p>
-      <div class="tech-box">
-        <strong>Detalle técnico:</strong> La lógica de validación confiaba en determinados valores presentes en los headers HTTP, permitiendo saltar la comprobación de 2FA al manipular dichas cabeceras.
-      </div>
-      <div class="tags">
-        <span class="tag">#2FABypass</span>
-        <span class="tag">#HTTPHeaders</span>
-        <span class="tag">#Authentication</span>
-      </div>
-    </article>
+      <div class="report-meta">#2FABypass #HeaderManipulation #WebHacking</div>
+    </div>
   </div>
+</section>
+
+<div id="contactPopup">
+  <div id="contactMenu">
+    <a href="mailto:david02soriano@gmail.com" target="_blank">Email</a>
+    <a href="https://wa.me/34643787283" target="_blank">WhatsApp</a>
+    <a href="https://t.me/sp1kz" target="_blank">Telegram</a>
+    <a href="https://www.linkedin.com/in/sp1kz" target="_blank">LinkedIn</a>
+  </div>
+  <button id="contactBtn">Contacto</button>
 </div>
+
+<div class="githubPopup">
+  <button id="githubBtn" onclick="window.open('https://github.com/Sp1kx', '_blank');">Ver proyectos en GitHub</button>
+</div>
+
+<script>
+const contactBtn = document.getElementById("contactBtn");
+const contactMenu = document.getElementById("contactMenu");
+contactBtn.addEventListener("click", () => {
+  contactMenu.style.display = contactMenu.style.display === "flex" ? "none" : "flex";
+});
+</script>
+</main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
 <script>
-AOS.init({duration:1000,once:true});
+AOS.init({duration:1200,once:true});
+
+const words=["Responsible Disclosure","GraphQL Security","2FA Bypass","Web Hacking"];
+let i=0, j=0, del=false;
+const el=document.getElementById("typing");
+let lastTime = 0;
+const speed = 80; 
+
+function typeEffect(timestamp){
+  if(!lastTime) lastTime = timestamp;
+  if(timestamp - lastTime > speed){
+    el.textContent = words[i].slice(0,j);
+    if(!del && j++ === words[i].length+2) del = true;
+    if(del && j-- === 0){ del=false; i=(i+1)%words.length; }
+    lastTime = timestamp;
+  }
+  requestAnimationFrame(typeEffect);
+}
+
+requestAnimationFrame(typeEffect);
 
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,0.1,1000);
