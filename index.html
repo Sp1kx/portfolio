@@ -1,557 +1,665 @@
-<!DOCTYPE html>
+from pathlib import Path
+
+src = Path("/mnt/data/Text enganxat.txt")
+original = src.read_text(encoding="utf-8")
+
+fixed = r'''<!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>David Soriano | Portfolio</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#050505">
+  <meta name="description" content="Portfolio de David Soriano: security research, desarrollo Python y proyectos de ciberseguridad.">
+  <title>David Soriano | Portfolio</title>
 
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
 
-<style>
-:root{
-  --bg:#050505;
-  --white:#ffffff;
-  --neon:#b026ff;
-  --glass:rgba(255,255,255,0.08);
-  --border:rgba(176,38,255,0.5);
-}
+  <style>
+    :root {
+      --bg: #050505;
+      --white: #fff;
+      --neon: #b026ff;
+      --glass: rgba(255,255,255,.08);
+      --border: rgba(176,38,255,.5);
+    }
 
-*{margin:0;padding:0;box-sizing:border-box;}
-body{
-  font-family:'Inter',sans-serif;
-  background:var(--bg);
-  color:var(--white);
-  overflow-x:hidden;
-}
+    * { margin: 0; padding: 0; box-sizing: border-box; }
 
-canvas{
-  position:fixed;
-  top:0;left:0;
-  z-index:-1;
-}
+    html { scroll-behavior: smooth; }
 
-section{
-  min-height:100vh;
-  padding:100px 8%;
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-}
+    body {
+      min-height: 100vh;
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--white);
+      overflow-x: hidden;
+    }
 
-.hero{
-  text-align:center;
-  min-height:82vh;
-  padding-bottom:30px;
-}
+    #particle-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+    }
 
-.glitch{
-  font-size:clamp(2.5rem,10vw,9rem);
-  font-weight:800;
-  position:relative;
-  color:var(--white);
-  text-shadow:0 0 20px var(--neon);
-  word-break:break-word;
-}
-.glitch::before,.glitch::after{
-  content:"David Soriano";
-  position:absolute;
-  left:0;
-  width:100%;
-  opacity:.8;
-}
-.glitch::before{
-  color:var(--neon);
-  animation:glitch 2s infinite;
-}
-.glitch::after{
-  color:#fff;
-  animation:glitch 1.5s infinite reverse;
-}
-@keyframes glitch{
-  0%{clip-path:inset(0 0 80% 0)}
-  50%{clip-path:inset(40% 0 20% 0)}
-  100%{clip-path:inset(80% 0 0 0)}
-}
+    section {
+      min-height: 100vh;
+      padding: 100px 8%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
 
-.subtitle{
-  font-family:'JetBrains Mono',monospace;
-  font-size:clamp(0.8rem,3vw,1.2rem);
-  margin-top:20px;
-  color:var(--neon);
-  letter-spacing:2px;
-}
+    .hero {
+      text-align: center;
+      min-height: 82vh;
+      padding-bottom: 30px;
+    }
 
-/* Botón Bug Bounty */
-.bounty-cta{
-  display:flex;
-  justify-content:center;
-  margin:0 auto 40px;
-  padding:0 16px;
-}
+    .glitch {
+      display: inline-block;
+      position: relative;
+      color: var(--white);
+      font-size: clamp(2.5rem, 10vw, 9rem);
+      font-weight: 800;
+      text-shadow: 0 0 20px var(--neon);
+      overflow-wrap: anywhere;
+    }
 
-.btn-bounty{
-  display:inline-flex;
-  align-items:center;
-  gap:12px;
-  padding:15px 30px;
-  border-radius:999px;
-  text-decoration:none;
-  font-family:'JetBrains Mono',monospace;
-  font-size:0.95rem;
-  font-weight:700;
-  color:var(--white);
-  background:rgba(176,38,255,0.14);
-  border:1px solid var(--border);
-  backdrop-filter:blur(14px);
-  box-shadow:0 0 22px rgba(176,38,255,0.28);
-  transition:all 0.3s ease;
-}
+    .glitch::before,
+    .glitch::after {
+      content: attr(data-text);
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      opacity: .75;
+      pointer-events: none;
+    }
 
-.btn-bounty:hover{
-  transform:translateY(-3px) scale(1.03);
-  background:var(--neon);
-  color:#050505;
-  border-color:var(--neon);
-  box-shadow:0 0 30px var(--neon),0 0 60px rgba(176,38,255,0.7);
-}
+    .glitch::before {
+      color: var(--neon);
+      animation: glitch 2s infinite;
+      clip-path: inset(0 0 50% 0);
+    }
 
-.status-dot{
-  width:9px;
-  height:9px;
-  border-radius:50%;
-  background:var(--neon);
-  box-shadow:0 0 10px var(--neon);
-  animation:pulseDot 1.8s infinite;
-}
+    .glitch::after {
+      color: #fff;
+      animation: glitch 1.5s infinite reverse;
+      clip-path: inset(50% 0 0 0);
+    }
 
-.btn-bounty:hover .status-dot{
-  background:#050505;
-  box-shadow:none;
-}
+    @keyframes glitch {
+      0% { transform: translate(0); }
+      20% { transform: translate(-2px, 1px); }
+      40% { transform: translate(2px, -1px); }
+      60% { transform: translate(-1px, 2px); }
+      80% { transform: translate(1px, -2px); }
+      100% { transform: translate(0); }
+    }
 
-@keyframes pulseDot{
-  0%,100%{transform:scale(1);opacity:1;}
-  50%{transform:scale(1.35);opacity:0.65;}
-}
+    .subtitle {
+      min-height: 1.5em;
+      margin-top: 20px;
+      color: var(--neon);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(.8rem, 3vw, 1.2rem);
+      letter-spacing: 2px;
+    }
 
-.glass{
-  background:var(--glass);
-  border:1px solid var(--border);
-  backdrop-filter:blur(15px);
-  border-radius:18px;
-  padding:30px;
-  box-shadow:0 0 30px rgba(176,38,255,.15);
-  transition:all 0.3s ease;
-}
-.glass:hover{
-  transform:scale(1.03);
-  box-shadow:0 0 40px var(--neon),0 0 60px var(--neon);
-}
+    .bounty-cta {
+      display: flex;
+      justify-content: center;
+      margin: 0 auto 40px;
+      padding: 0 16px;
+    }
 
-.skills-grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
-  gap:20px;
-  margin-top:20px;
-}
-.skill{
-  text-align:center;
-  font-family:'JetBrains Mono';
-  position:relative;
-}
-.skill p{
-  margin-bottom:10px;
-  font-size:clamp(0.75rem,2vw,1rem);
-}
-.bar{
-  background:#222;
-  border-radius:5px;
-  height:8px;
-  overflow:hidden;
-}
-.bar div{
-  background:var(--neon);
-  height:100%;
-  width:0;
-  border-radius:5px;
-  transition:width 1s ease;
-}
-.skill:hover .bar div{
-  width:100%;
-}
+    .btn-bounty {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 15px 30px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: rgba(176,38,255,.14);
+      color: var(--white);
+      text-decoration: none;
+      font: 700 .95rem 'JetBrains Mono', monospace;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 0 22px rgba(176,38,255,.28);
+      transition: transform .3s ease, background .3s ease, color .3s ease, box-shadow .3s ease;
+    }
 
-.project{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:30px;
-  perspective:500px;
-  margin:24px 8%;
-}
-.project:hover{
-  transform:rotateY(0deg);
-}
-.project img{
-  width:100%;
-  border-radius:15px;
-  background:#111;
-  height:auto;
-  max-height:400px;
-  object-fit:cover;
-  transition:transform 0.3s ease, box-shadow 0.3s ease;
-}
-.project:hover img{
-  transform:scale(1.05) rotateY(5deg);
-  box-shadow:0 0 30px var(--neon);
-}
+    .btn-bounty:hover {
+      transform: translateY(-3px) scale(1.03);
+      background: var(--neon);
+      color: var(--bg);
+      border-color: var(--neon);
+      box-shadow: 0 0 30px var(--neon), 0 0 60px rgba(176,38,255,.7);
+    }
 
-.project-grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
-  gap:20px;
-  margin-top:20px;
-}
-.project-grid .project{
-  margin:0;
-}
-.project-grid .project img{
-  height:auto;
-  max-height:280px;
-}
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      flex: 0 0 9px;
+      border-radius: 50%;
+      background: var(--neon);
+      box-shadow: 0 0 10px var(--neon);
+      animation: pulseDot 1.8s infinite;
+    }
 
-.custom-tools-wrapper{
-  margin:24px 8% 120px;
-}
+    .btn-bounty:hover .status-dot {
+      background: var(--bg);
+      box-shadow: none;
+    }
 
-@media(max-width:768px){
-  section{
-    padding:60px 5%;
-    min-height:auto;
-  }
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: .65; }
+    }
 
-  .hero{
-    padding-top:80px;
-    padding-bottom:30px;
-    min-height:auto;
-  }
+    .glass {
+      padding: 30px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: var(--glass);
+      backdrop-filter: blur(15px);
+      box-shadow: 0 0 30px rgba(176,38,255,.15);
+      transition: transform .3s ease, box-shadow .3s ease;
+    }
 
-  .btn-bounty{
-    padding:12px 22px;
-    font-size:0.85rem;
-  }
+    .glass:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 0 30px rgba(176,38,255,.45);
+    }
 
-  .project{
-    grid-template-columns:1fr;
-    gap:20px;
-    margin:20px 5%;
-  }
-  .project img{
-    max-height:220px;
-  }
-  .project-grid{
-    grid-template-columns:1fr;
-  }
-  .project-grid .project img{
-    max-height:200px;
-  }
+    h2 { margin-bottom: 24px; font-size: clamp(1.8rem, 4vw, 2.5rem); }
+    h3, h4 { margin-bottom: 12px; }
+    p { line-height: 1.7; }
 
-  .custom-tools-wrapper{
-    margin:20px 5% 110px;
-  }
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
 
-  .skills-grid{
-    grid-template-columns:1fr 1fr;
-    gap:15px;
-  }
+    .skill {
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+    }
 
-  .project div h3,
-  .project div h4{
-    font-size:1rem;
-    margin-bottom:8px;
-  }
-  .project div p{
-    font-size:0.85rem;
-    line-height:1.6;
-  }
+    .skill p { margin-bottom: 10px; font-size: clamp(.75rem, 2vw, 1rem); }
 
-  .glass{
-    padding:20px 16px;
-  }
+    .bar {
+      height: 8px;
+      overflow: hidden;
+      border-radius: 5px;
+      background: #222;
+    }
 
-  #contactBtn, #githubBtn{
-    padding:12px 14px;
-    font-size:0.85rem;
-  }
-  #contactPopup{
-    bottom:75px;
-    right:12px;
-  }
-  .githubPopup{
-    bottom:18px;
-    right:12px;
-  }
-}
+    .bar div {
+      width: var(--level, 0%);
+      height: 100%;
+      border-radius: 5px;
+      background: var(--neon);
+      box-shadow: 0 0 10px var(--neon);
+    }
 
-@media(max-width:400px){
-  .skills-grid{
-    grid-template-columns:1fr;
-  }
-}
+    .project {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: center;
+      gap: 30px;
+      margin: 24px 8%;
+      perspective: 500px;
+    }
 
-#contactPopup {
-  position: fixed;
-  right: 20px;
-  bottom: 70px;
-  z-index: 999;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-}
+    .project img {
+      display: block;
+      width: 100%;
+      max-height: 400px;
+      height: auto;
+      object-fit: cover;
+      border-radius: 15px;
+      background: #111;
+      transition: transform .3s ease, box-shadow .3s ease;
+    }
 
-#contactBtn, #githubBtn {
-  background: var(--neon);
-  color: black;
-  border: none;
-  padding: 15px 20px;
-  font-weight: 700;
-  border-radius: 10px;
-  cursor: pointer;
-  box-shadow: 0 0 20px var(--neon);
-  transition: all 0.3s ease;
-  white-space: nowrap;
-}
+    .project:hover img {
+      transform: scale(1.025);
+      box-shadow: 0 0 25px rgba(176,38,255,.55);
+    }
 
-#contactBtn:hover, #githubBtn:hover {
-  box-shadow: 0 0 40px var(--neon);
-}
+    .project-link {
+      display: inline-block;
+      margin-top: 14px;
+      color: #d7a4ff;
+      text-decoration: none;
+      font-family: 'JetBrains Mono', monospace;
+    }
 
-#contactMenu {
-  display: none;
-  flex-direction: column;
-  background: var(--glass);
-  border: 1px solid var(--border);
-  border-radius: 15px;
-  padding: 10px;
-  backdrop-filter: blur(15px);
-  box-shadow: 0 0 20px rgba(176,38,255,.3);
-  margin-bottom: 10px;
-}
-#contactMenu a {
-  text-decoration: none;
-  color: var(--white);
-  padding: 10px 15px;
-  border-radius: 10px;
-  margin: 5px 0;
-  background: rgba(0,0,0,0.2);
-  transition: all 0.3s ease;
-  font-family: 'JetBrains Mono';
-  font-size: 0.9rem;
-}
-#contactMenu a:hover {
-  background: var(--neon);
-  color: black;
-}
+    .project-link:hover { color: var(--white); }
 
-.githubPopup {
-  position: fixed;
-  right: 20px;
-  bottom: 20px;
-  z-index: 999;
-}
-</style>
+    .project-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .project-grid .project {
+      grid-template-columns: 1fr;
+      align-content: start;
+      margin: 0;
+    }
+
+    .project-grid .project img {
+      max-height: 280px;
+      height: 220px;
+    }
+
+    .custom-tools-wrapper { margin: 24px 8% 120px; }
+
+    #contactPopup {
+      position: fixed;
+      right: 20px;
+      bottom: 70px;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+
+    #contactBtn,
+    #githubBtn {
+      padding: 15px 20px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--neon);
+      color: #050505;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 0 20px var(--neon);
+      transition: box-shadow .3s ease, transform .3s ease;
+      white-space: nowrap;
+    }
+
+    #contactBtn:hover,
+    #githubBtn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 35px var(--neon);
+    }
+
+    #contactMenu {
+      display: none;
+      flex-direction: column;
+      margin-bottom: 10px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      background: rgba(15, 8, 20, .92);
+      backdrop-filter: blur(15px);
+      box-shadow: 0 0 20px rgba(176,38,255,.3);
+    }
+
+    #contactMenu a {
+      margin: 5px 0;
+      padding: 10px 15px;
+      border-radius: 10px;
+      background: rgba(0,0,0,.2);
+      color: var(--white);
+      text-decoration: none;
+      font: .9rem 'JetBrains Mono', monospace;
+      transition: background .3s ease, color .3s ease;
+    }
+
+    #contactMenu a:hover { background: var(--neon); color: #050505; }
+
+    .githubPopup {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 999;
+    }
+
+    @media (max-width: 768px) {
+      section { min-height: auto; padding: 60px 5%; }
+      .hero { min-height: auto; padding-top: 80px; padding-bottom: 50px; }
+      .btn-bounty { padding: 12px 22px; font-size: .85rem; }
+      .project { grid-template-columns: 1fr; gap: 20px; margin: 20px 5%; }
+      .project img { max-height: 240px; }
+      .project-grid { grid-template-columns: 1fr; }
+      .project-grid .project img { max-height: 220px; }
+      .custom-tools-wrapper { margin: 20px 5% 110px; }
+      .skills-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+      .glass { padding: 20px 16px; }
+      #contactBtn, #githubBtn { padding: 12px 14px; font-size: .85rem; }
+      #contactPopup { right: 12px; bottom: 75px; }
+      .githubPopup { right: 12px; bottom: 18px; }
+    }
+
+    @media (max-width: 400px) {
+      .skills-grid { grid-template-columns: 1fr; }
+      .githubPopup { left: 12px; right: auto; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
 </head>
+
 <body>
+  <header>
+    <section class="hero">
+      <h1 class="glitch" data-text="David Soriano">David Soriano</h1>
+      <div class="subtitle" id="typing" aria-live="polite"></div>
+    </section>
+  </header>
 
-<header>
-<section class="hero">
-  <h1 class="glitch">David Soriano</h1>
-  <div class="subtitle" id="typing"></div>
-</section>
-</header>
-
-<main>
-<div class="bounty-cta" data-aos="fade-up">
-  <a href="bug-bounty.html" class="btn-bounty">
-    <span class="status-dot"></span>
-    Bug Bounty & Writeups
-  </a>
-</div>
-
-<section data-aos="fade-up">
-  <h2>Skills</h2>
-
-  <div class="skills-grid">
-    <div class="glass skill">
-      <p>Mounting Hardware</p>
-      <div class="bar"><div style="width:80%"></div></div>
+  <main>
+    <div class="bounty-cta" data-aos="fade-up">
+      <a href="bug-bounty.html" class="btn-bounty">
+        <span class="status-dot" aria-hidden="true"></span>
+        Bug Bounty &amp; Writeups
+      </a>
     </div>
-    <div class="glass skill">
-      <p>Linux & Kali</p>
-      <div class="bar"><div style="width:85%"></div></div>
-    </div>
-    <div class="glass skill">
-      <p>Web Hacking</p>
-      <div class="bar"><div style="width:75%"></div></div>
-    </div>
-    <div class="glass skill">
-      <p>Pentesting Apps/Web</p>
-      <div class="bar"><div style="width:70%"></div></div>
-    </div>
-    <div class="glass skill">
-      <p>Python Automation</p>
-      <div class="bar"><div style="width:80%"></div></div>
-    </div>
-  </div>
-</section>
 
-<div id="contactPopup">
-  <div id="contactMenu">
-    <a href="mailto:david02soriano@gmail.com" target="_blank">Email</a>
-    <a href="https://wa.me/34643787283" target="_blank">WhatsApp</a>
-    <a href="https://t.me/sp1kz" target="_blank">Telegram</a>
-    <a href="https://www.linkedin.com/in/sp1kz" target="_blank">LinkedIn</a>
-  </div>
-  <button id="contactBtn">Contacto</button>
-</div>
-<div class="glass project" data-aos="fade-up">
-  <img src="akamai-sensor.png" alt="Akamai Sensor">
-  <div>
-    <h3>Akamai Sensor.</h3>
-    <p>
-     Solver basado en ingeniería inversa (reverse engineering) sobre Akamai Sensor para generar y resolver el sensor
-      sin necesidad de abrir un navegador, analizando su lógica interna, telemetría y generación de payloads.
-    </p>
-    </p>
-    <a href="https://github.com/Sp1kx/AKAMAI-APP-SENSOR" target="_blank" class="project-link">Ver en GitHub →</a>
-  </div>
-</div>
-  
-<div class="glass project" data-aos="fade-up">
-  <img src="akamai-sensor.png" alt="Akamai Sensor">
-  <div>
-    <h3>Akamai Cookies.</h3>
-    <p>
-     Solver basado en ingeniería inverssa, es un akamai solver request based, sin ningun 
-      browser ni selenium ni nada asi todo via peticiones.
-    </p>
-    </p>
-    <a href="https://github.com/Sp1kx/AKAMAI-COOKIES" target="_blank" class="project-link">Ver en GitHub →</a>
-  </div>
-<div class="githubPopup">
-  <button id="githubBtn" onclick="window.open('https://github.com/Sp1kx', '_blank');">Ver proyectos en GitHub</button>
-</div>
-
-<script>
-const contactBtn = document.getElementById("contactBtn");
-const contactMenu = document.getElementById("contactMenu");
-contactBtn.addEventListener("click", () => {
-  contactMenu.style.display = contactMenu.style.display === "flex" ? "none" : "flex";
-});
-</script>
-
-<div class="glass project">
-  <img src="lumascanner.png" alt="Luma Scanner">
-  <div>
-    <h3>Luma Scanner.</h3>
-    <p>
-      Framework avanzado de auditoría y detección de vulnerabilidades web, con autoexploits de bases de datos
-      y un sistema de autoreport de vulnerabilidades para bug bounty, contiene IA integrada en la tool para autoexplotacion de datos
-      y de infraestructura, solo apto para pruebas en sistemas autorizados.
-    </p>
-  </div>
-</div>
-
-<div class="glass custom-tools-wrapper">
-  <h3>Custom Tools.</h3>
-  <p>
-    Desarrollo de herramientas privadas para gestión de combos, scraping,
-    automatización y scripts personalizados en Python.
-  </p>
-
-  <div class="project-grid">
-    <div class="glass project">
-      <img src="Seleccion_003.png" alt="Tool 1">
-      <div>
-        <h4>ANTI PINNING.</h4>
-        <p>Tool encargada de desactivar el ssl pinning de las aplicaciones, encargada de modificar el AndriodManifest.xml y los .smali y compilarla sin ese pinning,
-          además, contiene anti root para quitar todas las restricciones de root, SOLO APTO SI SE TIENE PERMISO EN LAS APPS.</p>
+    <section data-aos="fade-up">
+      <h2>Skills</h2>
+      <div class="skills-grid">
+        <div class="glass skill">
+          <p>Mounting Hardware</p>
+          <div class="bar"><div style="--level:80%"></div></div>
+        </div>
+        <div class="glass skill">
+          <p>Linux &amp; Kali</p>
+          <div class="bar"><div style="--level:85%"></div></div>
+        </div>
+        <div class="glass skill">
+          <p>Web Hacking</p>
+          <div class="bar"><div style="--level:75%"></div></div>
+        </div>
+        <div class="glass skill">
+          <p>Pentesting Apps/Web</p>
+          <div class="bar"><div style="--level:70%"></div></div>
+        </div>
+        <div class="glass skill">
+          <p>Python Automation</p>
+          <div class="bar"><div style="--level:80%"></div></div>
+        </div>
       </div>
-    </div>
-    <div class="glass project">
-      <img src="Seleccion_004.png" alt="Tool 2">
-      <div>
-        <h4>ANTI REVERSING.</h4>
-        <p>Tool diseñada para la ofuscación de herramientas en python, contiene altos niveles de ofuscacion, con un anti reversing perfecto,
-            contiene nuitka y su soporte especial para ofuscar las herramientas de python, muy recomendable para desarrolladores de codigo en python.</p>
+    </section>
+
+    <section aria-label="Proyectos">
+      <article class="glass project" data-aos="fade-up">
+        <img src="akamai-sensor.png" alt="Akamai Sensor" loading="lazy">
+        <div>
+          <h3>Akamai Sensor</h3>
+          <p>
+            Solver basado en ingeniería inversa (reverse engineering) sobre Akamai Sensor
+            para generar y resolver el sensor sin necesidad de abrir un navegador,
+            analizando su lógica interna, telemetría y generación de payloads.
+          </p>
+          <a href="https://github.com/Sp1kx/AKAMAI-APP-SENSOR" target="_blank" rel="noopener noreferrer" class="project-link">Ver en GitHub →</a>
+        </div>
+      </article>
+
+      <article class="glass project" data-aos="fade-up">
+        <img src="akamai-sensor.png" alt="Akamai Cookies" loading="lazy">
+        <div>
+          <h3>Akamai Cookies</h3>
+          <p>
+            Solver de Akamai basado en ingeniería inversa y peticiones HTTP,
+            sin necesidad de navegador, Selenium ni automatización de interfaz.
+          </p>
+          <a href="https://github.com/Sp1kx/AKAMAI-COOKIES" target="_blank" rel="noopener noreferrer" class="project-link">Ver en GitHub →</a>
+        </div>
+      </article>
+
+      <article class="glass project" data-aos="fade-up">
+        <img src="lumascanner.png" alt="Luma Scanner" loading="lazy">
+        <div>
+          <h3>Luma Scanner</h3>
+          <p>
+            Framework de auditoría y detección de vulnerabilidades web, con
+            automatización de pruebas y generación de informes para programas
+            de bug bounty. Diseñado para utilizarse únicamente en sistemas
+            donde se disponga de autorización.
+          </p>
+        </div>
+      </article>
+    </section>
+
+    <section class="glass custom-tools-wrapper" data-aos="fade-up">
+      <h3>Custom Tools</h3>
+      <p>
+        Desarrollo de herramientas privadas para gestión de combos, scraping,
+        automatización y scripts personalizados en Python.
+      </p>
+
+      <div class="project-grid">
+        <article class="glass project">
+          <img src="Seleccion_003.png" alt="Interfaz de Anti Pinning" loading="lazy">
+          <div>
+            <h4>ANTI PINNING</h4>
+            <p>
+              Herramienta para modificar AndroidManifest.xml y archivos .smali,
+              reconstruir aplicaciones de prueba y facilitar auditorías de SSL
+              pinning y controles de root. Utilizar únicamente con autorización
+              sobre la aplicación.
+            </p>
+          </div>
+        </article>
+
+        <article class="glass project">
+          <img src="Seleccion_004.png" alt="Interfaz de Anti Reversing" loading="lazy">
+          <div>
+            <h4>ANTI REVERSING</h4>
+            <p>
+              Herramienta de ofuscación para proyectos Python, con integración
+              de Nuitka y opciones orientadas a dificultar la ingeniería inversa
+              del código distribuido.
+            </p>
+          </div>
+        </article>
       </div>
-    </div>
+    </section>
+  </main>
+
+  <div id="contactPopup">
+    <nav id="contactMenu" aria-label="Opciones de contacto">
+      <a href="mailto:david02soriano@gmail.com">Email</a>
+      <a href="https://wa.me/34643787283" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+      <a href="https://t.me/sp1kz" target="_blank" rel="noopener noreferrer">Telegram</a>
+      <a href="https://www.linkedin.com/in/sp1kz" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    </nav>
+    <button id="contactBtn" type="button" aria-expanded="false" aria-controls="contactMenu">Contacto</button>
   </div>
-</div>
-</main>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  <div class="githubPopup">
+    <button id="githubBtn" type="button">Ver proyectos en GitHub</button>
+  </div>
 
-<script>
-AOS.init({duration:1200,once:true});
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
 
-const words=["Security Researcher","Python Developer","SMR Student","Web Hacking"];
-let i=0, j=0, del=false;
-const el=document.getElementById("typing");
-let lastTime = 0;
-const speed = 80;
+  <script>
+    // Inicialización de las animaciones de scroll.
+    if (window.AOS) {
+      AOS.init({ duration: 900, once: true, offset: 80 });
+    }
 
-function typeEffect(timestamp){
-  if(!lastTime) lastTime = timestamp;
-  if(timestamp - lastTime > speed){
-    el.textContent = words[i].slice(0,j);
-    if(!del && j++ === words[i].length+2) del = true;
-    if(del && j-- === 0){ del=false; i=(i+1)%words.length; }
-    lastTime = timestamp;
-  }
-  requestAnimationFrame(typeEffect);
-}
+    // Menú de contacto accesible.
+    const contactBtn = document.getElementById('contactBtn');
+    const contactMenu = document.getElementById('contactMenu');
 
-requestAnimationFrame(typeEffect);
+    contactBtn.addEventListener('click', () => {
+      const isOpen = contactMenu.style.display === 'flex';
+      contactMenu.style.display = isOpen ? 'none' : 'flex';
+      contactBtn.setAttribute('aria-expanded', String(!isOpen));
+    });
 
-const scene=new THREE.Scene();
-const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,0.1,1000);
-const renderer=new THREE.WebGLRenderer({alpha:true});
-renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(window.devicePixelRatio);
-document.body.appendChild(renderer.domElement);
-camera.position.z=5;
+    document.addEventListener('click', (event) => {
+      if (!event.target.closest('#contactPopup')) {
+        contactMenu.style.display = 'none';
+        contactBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
 
-const geometry=new THREE.BufferGeometry();
-const count=window.innerWidth<768?2000:5000;
-const pos=new Float32Array(count*3);
-for(let k=0;k<count*3;k++)pos[k]=(Math.random()-0.5)*20;
-geometry.setAttribute('position',new THREE.BufferAttribute(pos,3));
-const material=new THREE.PointsMaterial({color:0xb026ff,size:0.02});
-const particles=new THREE.Points(geometry,material);
-scene.add(particles);
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        contactMenu.style.display = 'none';
+        contactBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
 
-let mouseX=0,mouseY=0;
-window.addEventListener("mousemove",e=>{
-  mouseX=e.clientX;
-  mouseY=e.clientY;
-});
+    document.getElementById('githubBtn').addEventListener('click', () => {
+      window.open('https://github.com/Sp1kx', '_blank', 'noopener,noreferrer');
+    });
 
-function animate(){
-  requestAnimationFrame(animate);
-  particles.rotation.y+=0.0005;
-  particles.rotation.x+=(mouseY*0.0003-particles.rotation.x)*0.05;
-  particles.rotation.y+=(mouseX*0.0003-particles.rotation.y)*0.05;
-  renderer.render(scene,camera);
-}
-animate();
+    // Efecto de escritura: temporizador estable, sin índices fuera de rango.
+    const words = ['Security Researcher', 'Python Developer', 'SMR Student', 'Web Hacking'];
+    const typingElement = document.getElementById('typing');
+    let wordIndex = 0;
+    let charIndex = 0;
+    let deleting = false;
 
-window.onresize=()=>{
-  camera.aspect=innerWidth/innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth,innerHeight);
-};
-</script>
+    function typeEffect() {
+      const currentWord = words[wordIndex];
+      typingElement.textContent = currentWord.slice(0, charIndex);
 
+      if (!deleting && charIndex < currentWord.length) {
+        charIndex++;
+        setTimeout(typeEffect, 85);
+      } else if (!deleting) {
+        deleting = true;
+        setTimeout(typeEffect, 1300);
+      } else if (charIndex > 0) {
+        charIndex--;
+        setTimeout(typeEffect, 45);
+      } else {
+        deleting = false;
+        wordIndex = (wordIndex + 1) % words.length;
+        setTimeout(typeEffect, 350);
+      }
+    }
+
+    typeEffect();
+
+    // Fondo de partículas Three.js. Si WebGL no está disponible,
+    // el resto de la página sigue funcionando con normalidad.
+    (() => {
+      const canvas = document.createElement('canvas');
+      canvas.id = 'particle-canvas';
+      document.body.prepend(canvas);
+
+      if (!window.THREE) return;
+
+      let renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({
+          canvas,
+          alpha: true,
+          antialias: false,
+          powerPreference: 'low-power'
+        });
+      } catch (error) {
+        console.warn('No se pudo iniciar WebGL:', error);
+        canvas.remove();
+        return;
+      }
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(
+        75,
+        window.innerWidth / window.innerHeight,
+        0.1,
+        1000
+      );
+      camera.position.z = 5;
+
+      const geometry = new THREE.BufferGeometry();
+      const particleCount = window.innerWidth < 768 ? 900 : 2200;
+      const positions = new Float32Array(particleCount * 3);
+
+      for (let i = 0; i < positions.length; i++) {
+        positions[i] = (Math.random() - 0.5) * 20;
+      }
+
+      geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+      const material = new THREE.PointsMaterial({
+        color: 0xb026ff,
+        size: 0.025,
+        transparent: true,
+        opacity: 0.8
+      });
+
+      const particles = new THREE.Points(geometry, material);
+      scene.add(particles);
+
+      let pointerX = 0;
+      let pointerY = 0;
+      let animationFrame = 0;
+
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      function resizeRenderer() {
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+        camera.aspect = width / height;
+        camera.updateProjectionMatrix();
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+        renderer.setSize(width, height);
+      }
+
+      function onPointerMove(event) {
+        pointerX = (event.clientX / window.innerWidth - 0.5) * 2;
+        pointerY = (event.clientY / window.innerHeight - 0.5) * 2;
+      }
+
+      function animate() {
+        animationFrame = requestAnimationFrame(animate);
+        particles.rotation.y += 0.00035;
+        particles.rotation.x += ((-pointerY * 0.12) - particles.rotation.x) * 0.015;
+        particles.rotation.y += ((pointerX * 0.12) - particles.rotation.y) * 0.002;
+        renderer.render(scene, camera);
+      }
+
+      resizeRenderer();
+      window.addEventListener('resize', resizeRenderer);
+      window.addEventListener('pointermove', onPointerMove, { passive: true });
+
+      if (!reducedMotion) {
+        animate();
+      } else {
+        renderer.render(scene, camera);
+      }
+
+      window.addEventListener('pagehide', () => {
+        cancelAnimationFrame(animationFrame);
+        window.removeEventListener('resize', resizeRenderer);
+        window.removeEventListener('pointermove', onPointerMove);
+        geometry.dispose();
+        material.dispose();
+        renderer.dispose();
+      }, { once: true });
+    })();
+  </script>
 </body>
 </html>
+'''
+
+out = Path("/mnt/data/portfolio_david_soriano_corregido.html")
+out.write_text(fixed, encoding="utf-8")
+print(f"Archivo corregido creado: {out}")
+print(f"Tamaño: {out.stat().st_size:,} bytes")
