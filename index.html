@@ -1,9 +1,4 @@
-from pathlib import Path
-
-src = Path("/mnt/data/Text enganxat.txt")
-original = src.read_text(encoding="utf-8")
-
-fixed = r'''<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
@@ -657,9 +652,3 @@ fixed = r'''<!DOCTYPE html>
   </script>
 </body>
 </html>
-'''
-
-out = Path("/mnt/data/portfolio_david_soriano_corregido.html")
-out.write_text(fixed, encoding="utf-8")
-print(f"Archivo corregido creado: {out}")
-print(f"Tamaño: {out.stat().st_size:,} bytes")
